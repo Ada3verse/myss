@@ -111,6 +111,9 @@
   .files .fn{font-weight:700;word-break:break-all}
   .files .ok{color:var(--ok)} .files .bad{color:var(--warn)}
   .files .ic{flex:none;width:22px;text-align:center}
+  .signguide{word-break:keep-all;margin-top:14px;padding:14px 16px;border-radius:12px;background:#fff4e5;border:1.5px solid #f5c26b;color:#7a4b00;font-size:16px;line-height:1.55}
+  .signguide b{color:#b42318}
+  .signguide span{font-size:14px;color:#8a6a35}
 </style>
 <section id="setup">
   <h1>점수 확인 (오프라인)</h1>
@@ -123,6 +126,7 @@
       <div class="note">여러 파일을 한꺼번에 넣어도 됩니다(반별 기록표 등).<br>
         표 머리글에 <b>번호 또는 학번</b>과 <b>성명 또는 이름</b>이 있으면 읽습니다. ‘( 1 )학년 ( 3 )반’ 칸이 있으면 번호로 학번을 만듭니다(3번 → 1303).</div>
     </div>
+    <div class="signguide">✍ <b>학생 서명</b>을 받으려면 <b>NEIS에서 내려받은 일람표 PDF</b>를 올려 주세요. 서명이 원본 PDF의 <b>비고 칸</b>에 그대로 들어가요.<br><span>한글(.hwpx)·엑셀·CSV 파일은 점수 확인만 되고, 서명은 들어가지 않아요.<br>서명은 펜이나 손가락으로 쓸 수 있는 <b>태블릿·터치 노트북</b>에서 받는 걸 권장해요. 마우스로도 되지만 글씨가 삐뚤어지기 쉬워요.</span></div>
     <input type="file" id="file" accept=".xlsx,.xls,.csv,.hwpx,.pdf,.hwp" multiple class="hidden">
     <ul class="files" id="fileList"></ul>
     <div class="actions" style="margin-top:12px">
@@ -169,11 +173,11 @@
     <div id="signStat" class="summary"></div>
     <div class="actions" style="margin-top:12px">
       <button class="btn hidden" id="pdfSig" style="background:#b42318">📕 원본 PDF 비고 칸에 서명 넣기</button>
-      <button class="btn hidden" id="xlsxSig" style="background:#1f7a4d">📗 원본 엑셀 비고 칸에 서명 넣기</button>
+      <button class="btn hidden" id="xlsxSig" style="display:none!important">엑셀</button>
       <button class="btn-ghost" id="pdfEach">📄 학생별 확인서 PDF</button>
     </div>
-    <div class="msg warn hidden" id="noOrig">원본에 서명을 넣으려면 NEIS에서 받은 일람표 <b>엑셀(.xlsx)</b>이나 <b>PDF</b>를 넣어 주세요.</div>
-    <p class="note">넣은 NEIS 원본(엑셀·PDF) 양식은 그대로 두고 <b>비고 칸에만</b> 학생이 쓴 이름을 넣어 내려받아요. 내려받은 서명 파일을 다음 시간에 다시 넣으면, 서명한 학생은 ✓로 표시되고 이어서 받을 수 있어요.</p>
+    <div class="msg warn hidden" id="noOrig">원본에 서명을 넣으려면 NEIS에서 내려받은 일람표 <b>PDF</b>를 넣어 주세요.</div>
+    <p class="note">넣은 NEIS 원본 PDF 양식은 그대로 두고 <b>비고 칸에만</b> 학생이 쓴 이름을 넣어 내려받아요. 내려받은 서명 파일을 다음 시간에 다시 넣으면, 서명한 학생은 ✓로 표시되고 이어서 받을 수 있어요.</p>
     <div id="signMsg"></div>
   </div>
   <div class="sigfoot">
@@ -1862,16 +1866,12 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
   function xlsxTargets() { return loaded.filter(e => e.ok && e.kind === 'xlsx' && e.bytes && e.rows.some(r => r.noteLoc && r.noteLoc.sheet !== undefined)); }
   function renderXlsxBtn() {
-    const t = xlsxTargets(), p = pdfTargets();
-    $('xlsxSig').classList.toggle('hidden', !t.length);
-    if (t.length) $('xlsxSig').textContent = `📗 원본 엑셀 비고 칸에 서명 넣기${t.length > 1 ? ` (${t.length}개 파일)` : ''}`;
+    const p = pdfTargets();
+    $('xlsxSig').classList.add('hidden');
     $('pdfSig').classList.toggle('hidden', !p.length);
     if (p.length) $('pdfSig').textContent = `📕 원본 PDF 비고 칸에 서명 넣기${p.length > 1 ? ` (${p.length}개 파일)` : ''}`;
-    const hasXls = loaded.some(e => e.ok && e.kind === 'xls');
-    $('noOrig').classList.toggle('hidden', !!(t.length || p.length) && !hasXls);
-    $('noOrig').innerHTML = hasXls
-      ? '넣으신 파일이 예전 엑셀 형식(<b>.xls</b>)이라 원본에 서명을 넣을 수 없어요. 점수 확인과 서명 받기는 그대로 되고, 원본에 서명을 넣으려면 둘 중 하나를 해 주세요.<br>① NEIS에서 같은 일람표를 <b>PDF</b>로 받아서 넣기 (출력 일시 등 기록이 그대로 남아 가장 확실해요)<br>② 엑셀에서 .xls 파일을 열고 <b>[다른 이름으로 저장 → Excel 통합 문서(*.xlsx)]</b>로 저장해서 넣기'
-      : '원본에 서명을 넣으려면 NEIS에서 받은 일람표 <b>엑셀(.xlsx)</b>이나 <b>PDF</b>를 넣어 주세요.';
+    $('noOrig').classList.toggle('hidden', !!p.length);
+    $('noOrig').innerHTML = '서명을 원본에 넣으려면 NEIS에서 내려받은 일람표 <b>PDF</b>를 함께 넣어 주세요.<br>지금 업로드한 파일로는 점수 확인만 돼요.';
   }
   $('xlsxSig').onclick = async () => {
     const t = xlsxTargets(); if (!t.length) return;
