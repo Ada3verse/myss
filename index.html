@@ -353,7 +353,7 @@
     </div>
   </div>
 
-  <button id="teacherBtn">⚙ 설정으로 <span class="tb2">· 서명 파일 받기</span></button>
+  <button id="teacherBtn">📄 서명 문서 확인하러 가기</button>
 </section>
 
 <div class="modal hidden" id="signModal"><div class="box sbox">
@@ -1049,7 +1049,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     $('signModal').classList.add('hidden'); $('skipModal').classList.add('hidden');
     $('scoreTable').innerHTML = ''; $('rName').textContent = ''; $('rId').textContent = '';
     showPanel('askPanel');
-    { const tb2 = document.querySelector('#teacherBtn .tb2'); if (tb2) tb2.style.display = $('signOn').checked ? '' : 'none'; }
+    $('teacherBtn').textContent = $('signOn').checked ? '📄 서명 문서 확인하러 가기' : '⚙ 설정 화면으로';
     $('sid').value = '';
     // 다음 학생을 위해 반 선택도 처음으로(공개 반이 하나면 그 반 그대로)
     if ($('clsPick').options.length > 1) $('clsPick').value = '';
@@ -1277,7 +1277,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
   function updateSignUI(r) {
     const on = signOn();
-    const tb2 = document.querySelector('#teacherBtn .tb2'); if (tb2) tb2.style.display = on ? '' : 'none';
+    $('teacherBtn').textContent = on ? '📄 서명 문서 확인하러 가기' : '⚙ 설정 화면으로';
     $('signBtn').classList.toggle('hidden', !on);
     $('closeBtn').classList.toggle('hidden', on);
     if (!on) return;
