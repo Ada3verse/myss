@@ -194,17 +194,22 @@
   .two button{flex:1;font-size:18px;padding:14px}
   .resbtns{display:flex;gap:10px}
   .resbtns{align-items:stretch}
-  .resbtns #prevBtn{flex:none;width:13%}
-  .resbtns #pauseBtn{flex:none;width:21%}
+  .resbtns > button{min-width:0}
+  .resbtns #prevBtn{flex:none;width:12%}
+  .resbtns #pauseBtn{flex:none;width:18%}
   .resbtns #closeBtn{flex:1}
-  .resbtns #nextBtn{flex:none;width:38%;background:#1d2330;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+  .resbtns #nextBtn{flex:none;width:34%;background:#1d2330;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
   .resbtns button:disabled{opacity:.35;cursor:default}
   .resbtns #nextBtn .nl{font-size:15px;font-weight:600;opacity:.75}
   .resbtns #nextBtn .ns{font-size:28px;font-weight:900;letter-spacing:.5px;margin-top:2px}
   .resbtns #nextBtn .ns span{font-weight:800;margin-left:8px}
   .timer.paused i{background:#a3abbb}
-  #teacherBtn{border:1px solid transparent}
-  .resbtns #signBtn{flex:1;background:#e03131}
+  #teacherBtn{position:fixed;top:16px;right:18px;bottom:auto;z-index:20;display:flex;align-items:center;gap:8px;
+    background:#fff;color:#1d2330;border:2px solid #1d2330;border-radius:999px;font-size:19px;font-weight:800;padding:11px 22px;
+    box-shadow:0 4px 14px rgba(20,30,60,.12);cursor:pointer}
+  #teacherBtn:hover{background:#1d2330;color:#fff}
+  #teacherBtn .tb2{font-size:14px;font-weight:600;opacity:.7}
+  .resbtns #signBtn{flex:1;background:#e03131;white-space:normal;line-height:1.25}
   .resbtns #signBtn.done{background:#fff;color:var(--ok);border:2px solid var(--ok);font-weight:700}
   #signModal .box{width:min(980px,94vw);padding:26px}
   #signModal h3,#skipModal h3{font-size:26px;margin:0 0 4px}
@@ -273,7 +278,7 @@
     #result .resbtns button{width:auto;font-size:17px;padding:12px 6px}
     #result .resbtns #signBtn,#result .resbtns #closeBtn,#result .resbtns #nextBtn{grid-column:1 / -1}
     .resbtns #nextBtn .ns{font-size:24px}
-    #teacherBtn{position:static;align-self:flex-end;margin-top:14px}
+    #teacherBtn{position:static;align-self:center;margin-top:18px;font-size:17px;padding:10px 20px}
     #pad{min-height:150px}
     #signModal .box{padding:16px}
     #signModal h3{font-size:21px}
@@ -348,7 +353,7 @@
     </div>
   </div>
 
-  <button id="teacherBtn">설정으로</button>
+  <button id="teacherBtn">⚙ 설정으로 <span class="tb2">· 서명 파일 받기</span></button>
 </section>
 
 <div class="modal hidden" id="signModal"><div class="box sbox">
@@ -1044,6 +1049,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     $('signModal').classList.add('hidden'); $('skipModal').classList.add('hidden');
     $('scoreTable').innerHTML = ''; $('rName').textContent = ''; $('rId').textContent = '';
     showPanel('askPanel');
+    { const tb2 = document.querySelector('#teacherBtn .tb2'); if (tb2) tb2.style.display = $('signOn').checked ? '' : 'none'; }
     $('sid').value = '';
     // 다음 학생을 위해 반 선택도 처음으로(공개 반이 하나면 그 반 그대로)
     if ($('clsPick').options.length > 1) $('clsPick').value = '';
@@ -1271,6 +1277,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
   function updateSignUI(r) {
     const on = signOn();
+    const tb2 = document.querySelector('#teacherBtn .tb2'); if (tb2) tb2.style.display = on ? '' : 'none';
     $('signBtn').classList.toggle('hidden', !on);
     $('closeBtn').classList.toggle('hidden', on);
     if (!on) return;
